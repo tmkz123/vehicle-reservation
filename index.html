@@ -163,6 +163,7 @@ async function book(){
       const nextStr=next.getFullYear()+'-'+String(next.getMonth()+1).padStart(2,'0')+'-'+String(next.getDate()).padStart(2,'0');
       start=localISO(sd,'00:00');end=localISO(nextStr,'00:00');
     }
+    console.log('予約登録時のIDトークン:', idToken ? 'あり' : 'なし');
     const result=await call('createBooking',[{type,start,end,purpose:document.getElementById('purpose').value},idToken]);
     msg(result.message+' 予約番号：'+result.bookingId);
     await refresh();
