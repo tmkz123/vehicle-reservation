@@ -21,7 +21,7 @@
 <body>
 <main>
   <h2>🚗 車両予約</h2>
-  <p class="muted">30分単位・日単位（複数日）に対応</p>
+  <p class="muted">分単位・日単位（複数日）に対応</p>
   <div id="status" class="card">LINEを確認しています…</div>
   <section id="app" hidden>
     <section id="adminArea" hidden>
@@ -32,7 +32,7 @@
     <div class="card">
       <label>予約方式</label>
       <select id="type" onchange="changeType()">
-        <option value="時間単位">時間単位（30分刻み）</option>
+        <option value="時間単位">時間単位（分刻み）</option>
         <option value="日単位">日単位（複数日）</option>
       </select>
       <label>利用開始日</label><input id="startDate" type="date">
