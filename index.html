@@ -81,9 +81,9 @@ async function init(){
       liff.login({redirectUri: location.origin + location.pathname + '?v=' + Date.now()});
       return;
     }
-    const freshIdToken = liff.getIDToken();
-    if(!freshIdToken) throw new Error('LINE IDトークンを取得できません。LIFFのopenid権限を確認してください。');
-    const data=await call('getBootstrap',[freshIdToken]);
+    idToken = liff.getIDToken();
+    if(!idToken) throw new Error('LINE IDトークンを取得できません。LIFFのopenid権限を確認してください。');
+    const data=await call('getBootstrap',[idToken]);
     if(!data.registered) throw new Error(data.message);
     userName=data.name;
     userRole=data.role;
