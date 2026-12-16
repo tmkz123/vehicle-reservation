@@ -76,6 +76,7 @@ async function init(){
     if(liffId.startsWith('REPLACE')) throw new Error('LIFF IDの設定が必要です。管理者がIndex.htmlのLIFF IDを書き換えてください。');
     if (!window.liff) throw new Error('LIFF SDKが読み込まれていません。');
     await liff.init({liffId});
+    console.log('LIFF初期化完了');
     if(!liff.isLoggedIn()){
       liff.login({redirectUri: location.href});
       return;
