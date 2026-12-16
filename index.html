@@ -78,7 +78,7 @@ async function init(){
     await liff.init({liffId});
     console.log('LIFF初期化完了');
     if(!liff.isLoggedIn()){
-      liff.login({redirectUri: location.href});
+      liff.login({redirectUri: location.origin + location.pathname + '?v=' + Date.now()});
       return;
     }
     const freshIdToken = liff.getIDToken();
