@@ -96,6 +96,8 @@ async function init(){
       return;
     }
     idToken = liff.getIDToken();
+    console.log('ログイン状態:', liff.isLoggedIn());
+    console.log('LIFF URL:', location.href);
     console.log('IDトークン取得時刻:', new Date().toISOString());
     console.log('IDトークン取得:', !!idToken);
     if(!idToken) throw new Error('LINE IDトークンを取得できません。LIFFのopenid権限を確認してください。');
