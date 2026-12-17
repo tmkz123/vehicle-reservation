@@ -101,6 +101,9 @@ async function init(){
     document.getElementById('lastDate').value=d;
     render(data.bookings);
     renderAdmin(data.adminBookings);
+
+    window.calendarBookings = data.calendarBookings || [];
+    renderCalendar(window.calendarBookings);
   }catch(e){
     console.error('車両予約エラー:', e);
     console.error('エラー詳細:', e.stack);
