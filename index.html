@@ -103,6 +103,7 @@ async function init(){
     renderAdmin(data.adminBookings);
 
     window.calendarBookings = data.calendarBookings || [];
+    document.getElementById('bookingCalendar').textContent = 'カレンダー取得成功：' + window.calendarBookings.length + '件';
     renderCalendar(window.calendarBookings);
   }catch(e){
     console.error('車両予約エラー:', e);
@@ -284,6 +285,7 @@ async function refresh(){
     renderAdmin(data.adminBookings);
 
     window.calendarBookings = data.calendarBookings || [];
+    document.getElementById('bookingCalendar').textContent = 'カレンダー取得成功：' + window.calendarBookings.length + '件';
     renderCalendar(window.calendarBookings);
 
   }catch(e){
