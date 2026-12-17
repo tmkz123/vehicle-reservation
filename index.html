@@ -327,10 +327,10 @@ function renderCalendar(items) {
   const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
   let html = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <button class="secondary" onclick="moveCalendar(-1)">前月</button>
-      <b style="white-space:nowrap;min-width:100px;text-align:center;">${year}年${month + 1}月</b>
-      <button class="secondary" onclick="moveCalendar(1)">翌月</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:4px;margin-bottom:12px;">
+      <button class="secondary" style="flex-shrink:0;" onclick="moveCalendar(-1)">前月</button>
+      <b style="white-space:nowrap;flex-shrink:0;text-align:center;">${year}年${month + 1}月</b>
+      <button class="secondary" style="flex-shrink:0;" onclick="moveCalendar(1)">翌月</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:13px;">
   `;
