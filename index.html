@@ -121,6 +121,14 @@ async function init(){
     window.calendarBookings = data.calendarBookings || [];
     renderCalendar(window.calendarBookings);
   }catch(e){
+    if(String(e.message).includes('IdToken expired') &&
+       !new URLSearchParams(location.search).has('reauth')){
+      liff.logout();
+      const url = new URL(location.href);
+      url.searchParams.set('reauth', '1');
+      liff.login({redirectUri: url.toString()});
+      return;
+    }
     console.error('車両予約エラー:', e);
     console.error('エラー詳細:', e.stack);
     document.getElementById('status').innerHTML=
