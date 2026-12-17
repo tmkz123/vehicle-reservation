@@ -361,14 +361,17 @@ function renderCalendar(items) {
       <div style="border:1px solid #ccc;border-radius:6px;padding:5px;min-height:55px;text-align:left;">
         <b>${day}</b>
         ${daily.map(b => `
-          <div style="background:#dceeff;border-radius:4px;margin-top:3px;padding:2px;font-size:11px;overflow-wrap:anywhere;">
-            ${escapeHtml(b.name)}
-          </div>
+          <div style="background:#dceeff;border-radius:4px;margin-top:3px;padding:4px;font-size:11px;overflow-wrap:anywhere;">
+            <b>${escapeHtml(b.name)}</b><br>
+            ${b.type === '日単位'
+              ? '終日利用'
+              : escapeHtml(b.start.slice(11, 16) + ' ～ ' + b.end.slice(11, 16))}
+            </div>
         `).join('')}
       </div>
     `;
   }
-
+  
   html += '</div>';
   area.innerHTML = html;
 }
