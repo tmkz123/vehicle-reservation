@@ -279,8 +279,15 @@ async function refresh(){
     const data=await call('getBootstrap',[idToken]);
     render(data.bookings);
     renderAdmin(data.adminBookings);
-  }catch(e){document.getElementById('mine').textContent=e.message;}
+
+    window.calendarBookings = data.calendarBookings || [];
+    renderCalendar(window.calendarBookings);
+
+  }catch(e){
+    document.getElementById('mine').textContent=e.message;
+  }
 }
+  
 function render(items){
   const mine=document.getElementById('mine');
   window.currentBookings = items || [];
@@ -301,6 +308,66 @@ function render(items){
       `:''}
     </div>
   `).join('');
+}
+  
+let calendarDate = new Date();
+
+function renderCalendar(items) {
+  const area = document.getElementById('bookingCalendar');
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+
+  const bookings = items || [];
+  const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <button class="secondary" onclick="moveCalendar(-1)">前月</button>
+      <b>${year}年 ${month + 1}月</b>
+      <button class="secondary" onclick="moveCalendar(1)">翌月</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;">
+  `;
+
+  weekdays.forEach(day => {
+    html += `<b style="padding:6px;">${day}</b>`;
+  });
+
+  for (let i = 0; i < first.getDay(); i++) {
+    html += `<div></div>`;
+  }
+
+  for (let day = 1; day <= last.getDate(); day++) {
+    const date = new Date(year, month, day);
+    const dateText = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+    const daily = bookings.filter(b =>
+      b.start.slice(0, 10) <= dateText &&
+      b.end.slice(0, 10) > dateText
+    );
+
+    html += `
+      <div style="border:1px solid #ccc;border-radius:6px;padding:5px;min-height:55px;text-align:left;">
+        <b>${day}</b>
+        ${daily.map(b => `
+          <div style="background:#dceeff;border-radius:4px;margin-top:3px;padding:2px;font-size:11px;overflow-wrap:anywhere;">
+            ${escapeHtml(b.name)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  html += '</div>';
+  area.innerHTML = html;
+}
+
+function moveCalendar(amount) {
+  calendarDate.setMonth(calendarDate.getMonth() + amount);
+  renderCalendar(window.calendarBookings || []);
 }
 
 function renderAdmin(items){
