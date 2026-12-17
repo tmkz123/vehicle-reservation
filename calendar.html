@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>車両予約カレンダー</title>
+<style>
+body {
+  font-family: sans-serif;
+  margin: 12px;
+  color: #333;
+}
+h2 {
+  text-align: center;
+  font-size: 21px;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0;
+}
+.header button {
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#month {
+  font-weight: bold;
+  white-space: nowrap;
+  text-align: center;
+}
+button {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.weekday {
+  text-align: center;
+  font-weight: bold;
+  padding: 7px 0;
+  background: #eee;
+}
+.day {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  min-height: 85px;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.daynum {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.booking {
+  background: #dceeff;
+  border-radius: 4px;
+  padding: 4px;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#message {
+  text-align: center;
+  margin: 12px;
+  color: #555;
+}
+@media(max-width:480px) {
+  body { margin: 5px; }
+  .day { min-height: 75px; padding: 3px; }
+  .booking { font-size: 10px; padding: 3px; }
+}
+</style>
+</head>
+<body>
+
+<h2>🚗 車両予約カレンダー</h2>
+
+<div class="header">
+  <button onclick="moveMonth(-1)">前月</button>
+  <span id="month"></span>
+  <button onclick="moveMonth(1)">翌月</button>
+</div>
+
+<div id="message">予約情報を取得しています…</div>
+<div id="calendar" class="calendar"></div>
+
+<script>
+const API_URL =
+  'https://old-poetry-1154.tmkz123.workers.dev';
+
+let currentDate = new Date();
+let bookings = [];
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+function parseDate(value) {
+  return new Date(String(value).replace(' ', 'T'));
+}
+
+async function loadBookings() {
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error('通信エラー');
+
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.message);
+
+    bookings = result.data || [];
+    document.getElementById('message').textContent =
+      '予約情報を取得しました。';
+
+    renderCalendar();
+
+  } catch (error) {
+    document.getElementById('message').textContent =
+      '予約情報を取得できません。' + error.message;
+  }
+}
+
+function moveMonth(amount) {
+  currentDate.setMonth(currentDate.getMonth() + amount);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  document.getElementById('month').textContent =
+    year + '年' + (month + 1) + '月';
+
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+
+  let html = '';
+  const weekdays = ['日','月','火','水','木','金','土'];
+
+  weekdays.forEach(day => {
+    html += `<div class="weekday">${day}</div>`;
+  });
+
+  for (let i = 0; i < first.getDay(); i++) {
+    html += '<div></div>';
+  }
+
+  for (let day = 1; day <= last.getDate(); day++) {
+    const dayStart = new Date(year, month, day);
+    const nextDay = new Date(year, month, day + 1);
+
+    const daily = bookings.filter(b => {
+      const start = parseDate(b.start);
+      const end = parseDate(b.end);
+      return start < nextDay && end > dayStart;
+    });
+
+    html += `<div class="day">
+      <div class="daynum">${day}</div>`;
+
+    daily.forEach(b => {
+      const time = b.type === '日単位'
+        ? '終日利用'
+        : escapeHtml(
+            b.start.slice(11,16) + ' ～ ' +
+            b.end.slice(11,16)
+          );
+
+      html += `<div class="booking">
+        <b>${escapeHtml(b.name)}</b><br>
+        ${time}
+      </div>`;
+    });
+
+    html += '</div>';
+  }
+
+  document.getElementById('calendar').innerHTML = html;
+}
+
+loadBookings();
+</script>
+
+</body>
+</html>
