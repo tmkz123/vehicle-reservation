@@ -332,11 +332,11 @@ function renderCalendar(items) {
       <b>${year}年 ${month + 1}月</b>
       <button class="secondary" onclick="moveCalendar(1)">翌月</button>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;">
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:13px;">
   `;
 
   weekdays.forEach(day => {
-    html += `<b style="padding:6px;">${day}</b>`;
+    html += `<b style="padding:5px 0;font-size:13px;">${day}</b>`;
   });
 
   for (let i = 0; i < first.getDay(); i++) {
@@ -358,10 +358,10 @@ function renderCalendar(items) {
     });
 
     html += `
-      <div style="border:1px solid #ccc;border-radius:6px;padding:5px;min-height:55px;text-align:left;">
+      <div style="border:1px solid #ccc;border-radius:6px;padding:4px;min-height:75px;text-align:left;overflow-wrap:anywhere;">
         <b>${day}</b>
         ${daily.map(b => `
-          <div style="background:#dceeff;border-radius:4px;margin-top:3px;padding:4px;font-size:11px;overflow-wrap:anywhere;">
+          <div style="background:#dceeff;border-radius:4px;margin-top:3px;padding:4px;font-size:12px;line-height:1.4;overflow-wrap:anywhere;">
             <b>${escapeHtml(b.name)}</b><br>
             ${b.type === '日単位'
               ? '終日利用'
