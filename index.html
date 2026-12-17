@@ -344,10 +344,15 @@ function renderCalendar(items) {
     const date = new Date(year, month, day);
     const dateText = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-    const daily = bookings.filter(b =>
-      b.start.slice(0, 10) <= dateText &&
-      b.end.slice(0, 10) > dateText
-    );
+    const dayStart = new Date(year, month, day);
+    const nextDay = new Date(year, month, day + 1);
+
+    const daily = bookings.filter(b => {
+      const start = new Date(b.start.replace(' ', 'T'));
+      const end = new Date(b.end.replace(' ', 'T'));
+
+      return start < nextDay && end > dayStart;
+    });
 
     html += `
       <div style="border:1px solid #ccc;border-radius:6px;padding:5px;min-height:55px;text-align:left;">
