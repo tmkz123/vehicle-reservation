@@ -452,6 +452,18 @@ async function cancel(id){
   try{const r=await call('cancelBooking',[id,idToken]);alert(r.message);await refresh();}
   catch(e){alert(e.message);}
 }
+async function complete(id){
+  if(!confirm('この予約を利用済にしますか？'))return;
+
+  try{
+    const r=await call('completeBooking',[id,idToken]);
+    alert(r.message);
+    await refresh();
+  }
+  catch(e){
+    alert(e.message);
+  }
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 init();
 </script>
