@@ -104,6 +104,8 @@ async function init(){
     console.log('IDトークン取得:', !!idToken);
     if(!idToken) throw new Error('LINE IDトークンを取得できません。LIFFのopenid権限を確認してください。');
     const data=await call('getBootstrap',[idToken]);
+    console.log('利用登録情報:', data.registered);
+    console.log('取得した権限:', data.role);
     if(!data.registered) throw new Error(data.message);
     userName=data.name;
     userRole=data.role;
