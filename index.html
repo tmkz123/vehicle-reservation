@@ -414,6 +414,7 @@ function moveCalendar(amount) {
 }
 
 function renderAdmin(items){
+  console.log('管理者画面の表示処理:', userRole, items ? items.length : 'データなし');
   const area=document.getElementById('adminArea');
   const list=document.getElementById('adminBookings');
   window.adminBookings = items || [];
