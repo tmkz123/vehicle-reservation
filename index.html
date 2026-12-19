@@ -277,7 +277,7 @@ async function saveEdit(){
     }
 
     const result=await call('updateBooking',[
-      {bookingId:editingBookingId,type,start,end},
+      {bookingId:editingBookingId,type,start,end,purpose:document.getElementById('purpose').value},
       idToken
     ]);
  
