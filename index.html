@@ -332,6 +332,11 @@ function render(items){
       ${x.state==='予約中'?`
         <button class="secondary" onclick="editBooking('${escapeHtml(x.id)}')">変更</button>
         <button class="secondary" onclick="cancel('${escapeHtml(x.id)}')">この予約を取消</button>
+        <button class="secondary"
+          onclick="complete('${escapeHtml(x.id)}')"
+          ${Date.now() < new Date(String(x.start).replace(' ','T')).getTime() ? 'disabled' : ''}>
+          利用済
+        </button>
       `:''}
     </div>
   `).join('');
