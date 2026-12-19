@@ -223,6 +223,8 @@ function editBooking(id){
   // 先に予約方式を切り替える
   changeType();
 
+  document.getElementById('purpose').value = booking.purpose || '';
+
   const startParts = booking.start.split(' ');
   const endParts = booking.end.split(' ');
 
