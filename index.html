@@ -447,6 +447,7 @@ async function cancel(id){
   catch(e){alert(e.message);}
 }
 async function complete(id){
+  alert('利用済ボタンが押されました');
   if(!confirm('この予約を利用済にしますか？'))return;
 
   try{
