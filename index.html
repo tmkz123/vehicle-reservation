@@ -107,6 +107,7 @@ async function init(){
     if(!data.registered) throw new Error(data.message);
     userName=data.name;
     userRole=data.role;
+    console.log('取得した権限:', userRole);
     document.getElementById('status').textContent='ログイン中：'+userName;
     document.getElementById('app').hidden=false;
     document.getElementById('adminArea').hidden = (userRole !== '管理者');
