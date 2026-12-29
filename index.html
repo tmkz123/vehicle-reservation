@@ -405,22 +405,51 @@ function renderCalendar(items) {
       ">
       
       <b>${day}</b>
-        ${daily.map(b => `
-          <div style="
-            background:${b.state === '利用済' ? 'transparent' : '#dceeff'};
-            border-radius:4px;
-            margin-top:3px;
-            padding:4px;
-            font-size:12px;
-            line-height:1.4;
-            overflow-wrap:anywhere;
-          ">
-            <b>${escapeHtml(b.name)}</b><br>
-            ${b.type === '日単位'
-              ? '終日利用'
-              : escapeHtml(b.start.slice(11, 16) + ' ～ ' + b.end.slice(11, 16))}
-          </div>
-        `).join('')}
+        ${daily.map(b => {
+          const bookingStart = new Date(b.start.replace(' ', 'T'));
+          const bookingEnd = new Date(b.end.replace(' ', 'T'));
+        
+          // この日付の範囲内に利用時間を切り分ける
+          const displayStart =
+            bookingStart > dayStart ? bookingStart : dayStart;
+        
+          const displayEnd =
+            bookingEnd < nextDay ? bookingEnd : nextDay;
+        
+          // その日を丸一日利用する場合
+          const isFullDay =
+            displayStart.getTime() === dayStart.getTime() &&
+            displayEnd.getTime() === nextDay.getTime();
+        
+          const startLabel =
+            String(displayStart.getHours()).padStart(2, '0') + ':' +
+            String(displayStart.getMinutes()).padStart(2, '0');
+        
+          const endLabel =
+            displayEnd.getTime() === nextDay.getTime()
+              ? '24:00'
+              : String(displayEnd.getHours()).padStart(2, '0') + ':' +
+                String(displayEnd.getMinutes()).padStart(2, '0');
+        
+          const timeLabel = isFullDay
+            ? '終日利用'
+            : startLabel + ' ～ ' + endLabel;
+        
+          return `
+            <div style="
+              background:${b.state === '利用済' ? 'transparent' : '#dceeff'};
+              border-radius:4px;
+              margin-top:3px;
+              padding:4px;
+              font-size:12px;
+              line-height:1.4;
+              overflow-wrap:anywhere;
+            ">
+              <b>${escapeHtml(b.name)}</b><br>
+              ${escapeHtml(timeLabel)}
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
   }
