@@ -144,6 +144,12 @@ function renderCalendar() {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
+  const today = new Date();
+  const todayText =
+    today.getFullYear() + '-' +
+    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+    String(today.getDate()).padStart(2, '0');
+
   document.getElementById('month').textContent =
     year + '年' + (month + 1) + '月';
 
@@ -165,27 +171,64 @@ function renderCalendar() {
     const dayStart = new Date(year, month, day);
     const nextDay = new Date(year, month, day + 1);
 
+    const dateText =
+      year + '-' +
+      String(month + 1).padStart(2, '0') + '-' +
+      String(day).padStart(2, '0');
+
     const daily = bookings.filter(b => {
       const start = parseDate(b.start);
       const end = parseDate(b.end);
       return start < nextDay && end > dayStart;
     });
 
-    html += `<div class="day">
-      <div class="daynum">${day}</div>`;
+    const dayBackground =
+      dateText === todayText ? '#fff2a8' : 'transparent';
+
+    html += `
+      <div class="day" style="background:${dayBackground}">
+        <div class="daynum">${day}</div>
+    `;
 
     daily.forEach(b => {
-      const time = b.type === '日単位'
-        ? '終日利用'
-        : escapeHtml(
-            b.start.slice(11,16) + ' ～ ' +
-            b.end.slice(11,16)
-          );
+      const bookingStart = parseDate(b.start);
+      const bookingEnd = parseDate(b.end);
 
-      html += `<div class="booking">
-        <b>${escapeHtml(b.name)}</b><br>
-        ${time}
-      </div>`;
+      const displayStart =
+        bookingStart > dayStart ? bookingStart : dayStart;
+
+      const displayEnd =
+        bookingEnd < nextDay ? bookingEnd : nextDay;
+
+      const isFullDay =
+        displayStart.getTime() === dayStart.getTime() &&
+        displayEnd.getTime() === nextDay.getTime();
+
+      const startLabel =
+        String(displayStart.getHours()).padStart(2, '0') + ':' +
+        String(displayStart.getMinutes()).padStart(2, '0');
+
+      const endLabel =
+        displayEnd.getTime() === nextDay.getTime()
+          ? '24:00'
+          : String(displayEnd.getHours()).padStart(2, '0') + ':' +
+            String(displayEnd.getMinutes()).padStart(2, '0');
+
+      const time =
+        b.type === '日単位' || isFullDay
+          ? '終日利用'
+          : startLabel + ' ～ ' + endLabel;
+
+      const bookingBackground =
+        b.state === '利用済' ? 'transparent' : '#dceeff';
+
+      html += `
+        <div class="booking"
+          style="background:${bookingBackground}">
+          <b>${escapeHtml(b.name)}</b><br>
+          ${escapeHtml(time)}
+        </div>
+      `;
     });
 
     html += '</div>';
